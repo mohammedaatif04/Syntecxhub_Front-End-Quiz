@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Front-End Quiz Master</title>
+  <style>
+    :root {
+      --bg-dark: #121826;
+      --card-bg: #1e293b;
+      --header-bg: #283548;
+      --orange: #f97316;
+      --orange-hover: #ea580c;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --option-bg: #cbd5e1;
+      --option-text: #0f172a;
+      --correct: #10b981;
+      --correct-bg: #134e4a;
+      --incorrect: #ef4444;
+      --incorrect-bg: #7f1d1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .quiz-card {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 24px;
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .header-banner {
+      background: var(--header-bg);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-banner h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-content {
+      padding: 1.5rem;
+    }
+
+    .meta-info {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      color: #e2e8f0;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--option-bg);
+      border: none;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--option-text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .option-badge {
+      width: 32px;
+      height: 32px;
+      background: var(--orange);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn:hover {
+      background: #e2e8f0;
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+      background: var(--orange);
+      color: white;
+    }
+
+    .option-btn.selected .option-badge {
+      background: white;
+      color: var(--orange);
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--orange);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--orange-hover);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .results-screen {
+      text-align: center;
+    }
+
+    .score-display {
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: var(--orange);
+      margin: 0.5rem 0 1rem;
+    }
+
+    .review-container {
+      text-align: left;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .review-item {
+      padding: 0.85rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
+    }
+
+    .review-item.is-correct {
+      background: var(--correct-bg);
+      border: 1px solid var(--correct);
+    }
+
+    .review-item.is-incorrect {
+      background: var(--incorrect-bg);
+      border: 1px solid var(--incorrect);
+    }
+
+    .review-q {
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-card">
+    <div class="header-banner">
+      <span>🧪</span>
+      <h1 id="category-title">Front-End Development</h1>
+    </div>
+
+    <div class="card-content">
+      <!-- Question View -->
+      <div id="quiz-view">
+        <div class="meta-info">
+          <span id="question-count">Question 1 of 30</span>
+          <span id="category-tag">HTML</span>
+        </div>
+
+        <p class="question-text" id="question-text">Loading...</p>
+
+        <div class="options-container" id="options-container"></div>
+
+        <button id="next-btn" class="action-btn" disabled>Next</button>
+      </div>
+
+      <!-- Results View -->
+      <div id="results-view" class="results-screen hidden">
+        <h2>Quiz Completed!</h2>
+        <div class="score-display" id="score-text">0 / 30</div>
+
+        <div class="review-container" id="review-container"></div>
+
+        <button id="restart-btn" class="action-btn">Restart Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      // HTML (1-10)
+      { category: "HTML", question: "What does HTML stand for?", options: ["Hyper Text Markup Language", "High Text Marking Language", "Hyperlink Text Management Language", "Home Tool Markup Language"], correct: 0 },
+      { category: "HTML", question: "Which HTML element is used for navigation links?", options: ["<header>", "<nav>", "<section>", "<aside>"], correct: 1 },
+      { category: "HTML", question: "Which attribute specifies alternate text for images?", options: ["title", "src", "alt", "description"], correct: 2 },
+      { category: "HTML", question: "Which element creates an unordered list?", options: ["<ol>", "<list>", "<ul>", "<li>"], correct: 2 },
+      { category: "HTML", question: "What is the correct tag for inserting a line break?", options: ["<break>", "<lb>", "<br>", "<line>"], correct: 2 },
+      { category: "HTML", question: "Which HTML5 input type is optimized for web addresses?", options: ["text", "url", "link", "web"], correct: 1 },
+      { category: "HTML", question: "Which tag defines an inline frame for embedding?", options: ["<iframe>", "<embed>", "<object>", "<frame>"], correct: 0 },
+      { category: "HTML", question: "What is the main purpose of <!DOCTYPE html>?", options: ["Load CSS", "Inform browser of HTML version", "Create root tag", "Link JS"], correct: 1 },
+      { category: "HTML", question: "Which tag defines indirectly related content?", options: ["<article>", "<section>", "<aside>", "<footer>"], correct: 2 },
+      { category: "HTML", question: "Which attribute opens a link in a new tab?", options: ["target='_self'", "target='_new'", "target='_blank'", "target='_parent'"], correct: 2 },
+
+      // CSS (11-20)
+      { category: "CSS", question: "What does CSS stand for?", options: ["Computer Style Sheets", "Cascading Style Sheets", "Creative Style System", "Colorful Style Sheets"], correct: 1 },
+      { category: "CSS", question: "Which box model property adds space inside a border?", options: ["margin", "padding", "spacing", "gap"], correct: 1 },
+      { category: "CSS", question: "Which display value creates a flex container?", options: ["block", "grid", "flex", "inline-block"], correct: 2 },
+      { category: "CSS", question: "How do you select an element with id='main'?", options: [".main", "#main", "main", "*main"], correct: 1 },
+      { category: "CSS", question: "Which property controls text size?", options: ["font-style", "text-size", "font-size", "text-style"], correct: 2 },
+      { category: "CSS", question: "Which position property fixes an element to the viewport?", options: ["relative", "absolute", "fixed", "static"], correct: 2 },
+      { category: "CSS", question: "What is the default position property in CSS?", options: ["relative", "fixed", "absolute", "static"], correct: 3 },
+      { category: "CSS", question: "Which property centers items along the main axis in flexbox?", options: ["align-items", "justify-content", "align-content", "text-align"], correct: 1 },
+      { category: "CSS", question: "Which unit is relative to the root element font size?", options: ["em", "px", "%", "rem"], correct: 3 },
+      { category: "CSS", question: "Which property controls stacking order of elements?", options: ["z-index", "order", "flex-order", "layer"], correct: 0 },
+
+      // JavaScript (21-30)
+      { category: "JavaScript", question: "Which keyword declares a reassignable block-scoped variable?", options: ["var", "let", "const", "static"], correct: 1 },
+      { category: "JavaScript", question: "How do you select an element by ID in JavaScript?", options: ["querySelectorId()", "getElementById()", "findId()", "getElementByTag()"], correct: 1 },
+      { category: "JavaScript", question: "What is the output of typeof null in JavaScript?", options: ["'null'", "'undefined'", "'object'", "'string'"], correct: 2 },
+      { category: "JavaScript", question: "Which method removes the last element from an array?", options: ["shift()", "pop()", "slice()", "splice()"], correct: 1 },
+      { category: "JavaScript", question: "Which operator checks both value and type equality?", options: ["==", "=", "===", "=="], correct: 2 },
+      { category: "JavaScript", question: "What does DOM stand for?", options: ["Document Object Model", "Data Object Management", "Digital Orientation Mode", "Document Order Module"], correct: 0 },
+      { category: "JavaScript", question: "Which method converts a JSON string to a JS object?", options: ["JSON.stringify()", "JSON.parse()", "JSON.toObject()", "JSON.convert()"], correct: 1 },
+      { category: "JavaScript", question: "Which event triggers on clicking an element?", options: ["onhover", "onchange", "onclick", "onmouseMove"], correct: 2 },
+      { category: "JavaScript", question: "How do you write a conditional for x equal to 5?", options: ["if x = 5 then", "if (x == 5)", "if x == 5", "if (x === 5) then"], correct: 1 },
+      { category: "JavaScript", question: "Which array method creates a new transformed array?", options: ["forEach()", "filter()", "reduce()", "map()"], correct: 3 }
+    ];
+
+    const labels = ["A", "B", "C", "D"];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let userAnswers = [];
+
+    const quizView = document.getElementById('quiz-view');
+    const resultsView = document.getElementById('results-view');
+    const categoryTitle = document.getElementById('category-title');
+    const categoryTag = document.getElementById('category-tag');
+    const questionCount = document.getElementById('question-count');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const scoreText = document.getElementById('score-text');
+    const reviewContainer = document.getElementById('review-container');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // Helper to safely display code tags (<nav>, <ul>, etc.)
+    function escapeHTML(str) {
+      return str.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      selectedOptionIndex = null;
+      userAnswers = [];
+      resultsView.classList.add('hidden');
+      quizView.classList.remove('hidden');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      selectedOptionIndex = null;
+      nextBtn.disabled = true;
+
+      const currentData = quizData[currentQuestionIndex];
+
+      categoryTitle.textContent = `${currentData.category} Quiz`;
+      categoryTag.textContent = currentData.category;
+      questionCount.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+      questionText.textContent = `${currentQuestionIndex + 1}. ${currentData.question}`;
+
+      nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? 'Submit' : 'Next';
+
+      optionsContainer.innerHTML = '';
+      currentData.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.classList.add('option-btn');
+        
+        const badgeSpan = document.createElement('span');
+        badgeSpan.classList.add('option-badge');
+        badgeSpan.textContent = labels[index];
+        
+        const optionText = document.createElement('span');
+        optionText.textContent = option; // Safely displays raw HTML tags
+
+        button.appendChild(badgeSpan);
+        button.appendChild(optionText);
+
+        button.addEventListener('click', () => selectOption(index, button));
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function selectOption(index, element) {
+      selectedOptionIndex = index;
+      const allOptions = optionsContainer.querySelectorAll('.option-btn');
+      allOptions.forEach(btn => btn.classList.remove('selected'));
+      element.classList.add('selected');
+      nextBtn.disabled = false;
+    }
+
+    function handleNext() {
+      if (selectedOptionIndex === null) return;
+
+      const currentData = quizData[currentQuestionIndex];
+      const isCorrect = selectedOptionIndex === currentData.correct;
+
+      if (isCorrect) score++;
+
+      userAnswers.push({
+        question: currentData.question,
+        selected: currentData.options[selectedOptionIndex],
+        correctAnswer: currentData.options[currentData.correct],
+        isCorrect: isCorrect
+      });
+
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex < quizData.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      quizView.classList.add('hidden');
+      resultsView.classList.remove('hidden');
+
+      scoreText.textContent = `${score} / ${quizData.length}`;
+
+      reviewContainer.innerHTML = '';
+      userAnswers.forEach((item, idx) => {
+        const reviewCard = document.createElement('div');
+        reviewCard.classList.add('review-item', item.isCorrect ? 'is-correct' : 'is-incorrect');
+
+        let detailsHTML = `<div class="review-q">${idx + 1}. ${escapeHTML(item.question)}</div>`;
+        if (item.isCorrect) {
+          detailsHTML += `<div>Your Answer: <strong>${escapeHTML(item.selected)}</strong></div>`;
+        } else {
+          detailsHTML += `<div>Your Answer: <strong>${escapeHTML(item.selected)}</strong></div>`;
+          detailsHTML += `<div>Correct: <strong>${escapeHTML(item.correctAnswer)}</strong></div>`;
+        }
+
+        reviewCard.innerHTML = detailsHTML;
+        reviewContainer.appendChild(reviewCard);
+      });
+    }
+
+    nextBtn.addEventListener('click', handleNext);
+    restartBtn.addEventListener('click', startQuiz);
+
+    startQuiz();
+  </script>
+</body>
+</html>
